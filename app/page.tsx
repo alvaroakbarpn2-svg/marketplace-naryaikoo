@@ -50,8 +50,8 @@ export default function Toko() {
     <h2 id="produk">{cat === 'Semua' ? 'Semua produk' : cat}</h2>
     <p>{msg || (!shown.length && 'Belum ada produk di kategori ini.')}</p>
     <div className="grid">{shown.map(p => <article className="card" key={p.id}>
-      <small>{p.category}</small><h3>{p.name}</h3><p>{p.description}</p><div className="price">{rp(p.price)}</div>
-      <button className="btn" disabled={!p.available} onClick={() => set(p.id, (cart[p.id] || 0) + 1)}>{p.available ? 'Beli' : 'Habis'}</button>
+      {p.photo && <img className="photo" src={p.photo} alt={p.name} />}<small>{p.category}</small><h3>{p.name}</h3><p>{p.description}</p><div className="price">{rp(p.price)}</div>
+      <button className="btn" disabled={!p.available} onClick={() => set(p.id, (cart[p.id] || 0) + 1)}>{p.available ? 'Beli' : p.status || 'Habis'}</button>
     </article>)}</div>
     {chosen.length > 0 && <form className="card" id="keranjang" onSubmit={pay} style={{ marginTop: 24 }}>
       <h2>Pesananmu</h2>

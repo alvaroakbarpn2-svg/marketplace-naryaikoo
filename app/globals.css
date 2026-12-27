@@ -33,3 +33,13 @@ header svg,.bottom button svg,.bottom a svg{width:24px;height:24px;fill:none;str
 .mid>a span{position:absolute;top:-28px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(#7a62f0,#3f2aa8);box-shadow:0 6px 16px #5a45e099}
 .float{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom));white-space:nowrap}.float:active{transform:translateX(-50%)}
 .mid>a{padding-inline:14px}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
+.row-i{display:flex;gap:10px;align-items:center;margin:0 0 8px;font-size:1.1rem}
+details summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.stats .card{margin:0}.stats strong{display:block;font:800 1.5rem 'Baloo 2',sans-serif}
+.banner{width:100%;border-radius:24px;display:block}
+.tabs{position:fixed;z-index:5;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94%,440px);display:flex;background:#fff;border-radius:99px;padding:6px;box-shadow:0 8px 24px #5a45e055}
+.tabs button{flex:1;border:0;background:none;border-radius:99px;padding:6px;display:grid;justify-items:center;font:800 .75rem Nunito,sans-serif;color:#211b45;cursor:pointer;transition:.25s}.tabs [aria-current]{background:#4a35b8;color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}@keyframes float{50%{translate:0 -12px}}
+.card,.slider,.cats,.banner,.search{animation:up .5s ease backwards}.hero:after{animation:float 4s ease-in-out infinite}.btn,.cats span{transition:transform .2s}.btn:hover,.cats button:hover span{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}

@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/lib/db';
+import { doc, setDoc } from 'firebase/firestore';
+import { auth, db } from '@/lib/db';
 import Icon from './Icon';
 
 export default function Nav() {
   const path = usePathname(), [user, setUser] = useState(false);
-  useEffect(() => auth ? onAuthStateChanged(auth, u => setUser(!!u)) : undefined, []);
+  useEffect(() => auth ? onAuthStateChanged(auth, u => { setUser(!!u); if (u && db) setDoc(doc(db, 'users', u.uid), { lastSeen: Date.now() }, { merge: true }).catch(() => {}); }) : undefined, []);
   if (path.startsWith('/admin')) return null;
   const on = (p: string) => path === p ? 'page' as const : undefined;
   return <nav className="bottom" aria-label="Menu utama">
