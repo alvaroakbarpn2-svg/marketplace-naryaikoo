@@ -1,4 +1,4 @@
-import { fs, userId, missing, xendit } from '@/lib/server';
+import { fs, userId, missing, buatqris, testMode } from '@/lib/server';
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
@@ -29,19 +29,19 @@ async function checkout(req: Request) {
     total -= off;
   }
   if (total > 10_000_000) return fail('Maksimal QRIS Rp10.000.000 per pesanan.');
-  const expires_at = new Date(Date.now() + 30 * 60_000).toISOString();
+  const expires_at = new Date(Date.now() + 15 * 60_000).toISOString();
   const id = crypto.randomUUID(), ref = s.collection('orders').doc(id);
   const o = { id };
   await ref.set({ id, user_id: await userId(req), buyer_name: name, buyer_wa: wa, note, items, total, status: 'PENDING', delivered: false, expires_at, created_at: new Date().toISOString() });
   try {
-    const p = await xendit('', { reference_id: o.id, type: 'PAY', country: 'ID', currency: 'IDR', request_amount: total, capture_method: 'AUTOMATIC', channel_code: 'QRIS', channel_properties: { expires_at } });
-    const qr = p.actions?.find((a: any) => a.descriptor === 'QR_STRING')?.value;
-    if (!qr) throw new Error('QR tidak diterima');
-    await ref.update({ xendit_id: p.payment_request_id, qr_string: qr });
+    const d = (await buatqris({ action: 'api_create_qris', amount: String(total), description: 'Order ' + id.slice(0, 8), qris_method: 'qris_two', fee_by: 'user', ...(testMode() && { test: '1' }) })).data;
+    const qr = d?.qr_url || d?.qris_image;
+    if (!d?.transaction_id || !qr) throw new Error('QR tidak diterima');
+    await ref.update({ pay_id: String(d.transaction_id), qr_url: qr, pay_amount: Number(d.total_amount) || total });
     return Response.json({ id: o.id });
-  } catch (e) {
+  } catch (e: any) {
     console.error(e);
     await ref.update({ status: 'FAILED' });
-    return fail('Xendit menolak pembayaran. Admin: cek API key dan aktivasi QRIS.', 502);
+    return fail('BuatQris menolak: ' + String(e.message).slice(0, 120), 502);
   }
 }

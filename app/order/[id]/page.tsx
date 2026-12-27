@@ -21,7 +21,8 @@ export default function Pesanan({ params }: { params: Promise<{ id: string }> })
   if (o.error) return <p>{o.error}</p>;
   const wa = `https://wa.me/62882022464625?text=${encodeURIComponent('Halo, pesanan saya ' + o.id)}`;
   return <div className="card" style={{ maxWidth: 460, margin: 'auto', textAlign: 'center' }}>
-    <h1>{label[o.status]}</h1><div className="price">{rp(o.total)}</div>
+    <h1>{label[o.status]}</h1><div className="price">{rp(o.pay_amount || o.total)}</div>
+    {o.status === 'PENDING' && <p><b>Bayar tepat sesuai angka ini</b>, sudah termasuk kode unik.</p>}
     {o.items.map((i: any, n: number) => <div key={n}>{i.qty} × {i.name}</div>)}
     {o.qr && <><img src={o.qr} alt="Kode QRIS pembayaran" /><p>Bayar sebelum {new Date(o.expires_at).toLocaleString('id-ID')}. Simpan halaman ini.</p></>}
     {o.status === 'PENDING' && o.test && <button className="btn alt" onClick={async () => { const r = await fetch('/api/orders/' + id, { method: 'POST' }); setInfo(r.ok ? 'Simulasi dikirim, tunggu sebentar.' : 'Simulasi gagal.'); }}>Simulasikan pembayaran (mode uji)</button>}

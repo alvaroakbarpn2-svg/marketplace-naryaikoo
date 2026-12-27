@@ -1,5 +1,4 @@
-import QRCode from 'qrcode';
-import { fs, missing, sync, testMode, xendit } from '@/lib/server';
+import { fs, missing, sync, testMode, buatqris } from '@/lib/server';
 type C = { params: Promise<{ id: string }> };
 const find = async (c: C): Promise<any> => {
   const { id } = await c.params;
@@ -11,13 +10,14 @@ export async function GET(_: Request, c: C) {
   if (!o) return Response.json({ error: 'Pesanan tidak ditemukan.' }, { status: 404 });
   try { o = await sync(o); } catch (e) { console.error(e); }
   const { id, status, total, items, expires_at, delivered } = o;
-  const qr = status === 'PENDING' && o.qr_string ? await QRCode.toDataURL(o.qr_string, { width: 600, margin: 2 }) : null;
-  return Response.json({ id, status, total, items, expires_at, delivered, qr, test: testMode() });
+  const qr = status === 'PENDING' ? o.qr_url : null, pay_amount = o.pay_amount;
+  return Response.json({ id, status, total, items, expires_at, delivered, pay_amount, qr, test: testMode() });
 }
 // Simulasi bayar, hanya aktif dengan key development
 export async function POST(_: Request, c: C) {
   const o = await find(c);
-  if (!testMode() || !o?.xendit_id || o.status !== 'PENDING') return new Response(null, { status: 403 });
-  try { await xendit(`/${o.xendit_id}/simulate`, { amount: o.total }); return Response.json({ ok: true }); }
+  if (!testMode() || !o?.pay_id || o.status !== 'PENDING') return new Response(null, { status: 403 });
+  try { await buatqris({ action: 'test_pay', id: o.pay_id });
+    await fs().collection('orders').doc(o.id).update({ checked_at: 0 }); return Response.json({ ok: true }); }
   catch (e: any) { return Response.json({ error: e.message }, { status: 502 }); }
 }
