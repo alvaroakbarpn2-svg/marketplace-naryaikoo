@@ -1,7 +1,7 @@
 import './globals.css';
 import CartLink from '@/components/CartLink';
 import Nav from '@/components/Nav';
-export const metadata = { title: 'Marketplace Naryaikoo', description: 'Hosting, Free Fire, dan Roblox. Bayar pakai QRIS.' };
+export const metadata = { metadataBase: new URL('https://naryaikooshop.vercel.app'), openGraph: { title: 'Marketplace Naryaikoo', description: 'Hosting, Free Fire, dan Roblox. Bayar pakai QRIS.', url: '/', type: 'website' as const, images: ['/banner1.jpg'] }, twitter: { card: 'summary_large_image' as const, images: ['/banner1.jpg'] }, title: 'Marketplace Naryaikoo', description: 'Hosting, Free Fire, dan Roblox. Bayar pakai QRIS.' };
 export default function L({ children }: { children: React.ReactNode }) {
   return <html lang="id"><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;800&display=swap" /></head><body>
     <header><a href="/" className="brand"><img src="/avatar.jpg" alt="" /><span><small>Marketplace</small><strong>Naryaikoo</strong></span></a>
