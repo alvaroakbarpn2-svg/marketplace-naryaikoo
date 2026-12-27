@@ -17,7 +17,7 @@ export async function GET(_: Request, c: C) {
 export async function POST(_: Request, c: C) {
   const o = await find(c);
   if (!testMode() || !o?.pay_id || o.status !== 'PENDING') return new Response(null, { status: 403 });
-  try { await buatqris({ action: 'test_pay', id: o.pay_id });
+  try { await buatqris({ action: 'test_pay', id: o.pay_id, transaction_id: o.pay_id, test: '1' });
     await fs().collection('orders').doc(o.id).update({ checked_at: 0 }); return Response.json({ ok: true }); }
   catch (e: any) { return Response.json({ error: e.message }, { status: 502 }); }
 }

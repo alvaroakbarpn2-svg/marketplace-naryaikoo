@@ -25,7 +25,7 @@ export default function Pesanan({ params }: { params: Promise<{ id: string }> })
     {o.status === 'PENDING' && <p><b>Bayar tepat sesuai angka ini</b>, sudah termasuk kode unik.</p>}
     {o.items.map((i: any, n: number) => <div key={n}>{i.qty} × {i.name}</div>)}
     {o.qr && <><img src={o.qr} alt="Kode QRIS pembayaran" /><p>Bayar sebelum {new Date(o.expires_at).toLocaleString('id-ID')}. Simpan halaman ini.</p></>}
-    {o.status === 'PENDING' && o.test && <button className="btn alt" onClick={async () => { const r = await fetch('/api/orders/' + id, { method: 'POST' }); setInfo(r.ok ? 'Simulasi dikirim, tunggu sebentar.' : 'Simulasi gagal.'); }}>Simulasikan pembayaran (mode uji)</button>}
+    {o.status === 'PENDING' && o.test && <button className="btn alt" onClick={async () => { const r = await fetch('/api/orders/' + id, { method: 'POST' }); setInfo(r.ok ? 'Simulasi dikirim, tunggu sebentar.' : 'Simulasi gagal: ' + ((await r.json().catch(() => ({}))).error || r.status)); }}>Simulasikan pembayaran (mode uji)</button>}
     <p>{info}</p>
     {o.status === 'PAID' && <p>{o.delivered ? 'Pesanan sudah dikirim.' : 'Menunggu dikirim manual oleh admin.'}</p>}
     <p>ID: {o.id}</p><a className="btn" href={wa}>Hubungi admin</a>
