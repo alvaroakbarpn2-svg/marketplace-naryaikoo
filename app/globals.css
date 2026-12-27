@@ -43,3 +43,6 @@ details summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:800}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}@keyframes float{50%{translate:0 -12px}}
 .card,.slider,.cats,.banner,.search{animation:up .5s ease backwards}.hero:after{animation:float 4s ease-in-out infinite}.btn,.cats span{transition:transform .2s}.btn:hover,.cats button:hover span{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+.detail{display:flex;flex-direction:column;flex:1;color:inherit;text-decoration:none}.buy{display:grid;gap:8px}
+.cart{position:relative;background:#4a35b8}.cart b{position:absolute;top:-4px;right:-4px;min-width:20px;border-radius:99px;background:#ffd04a;color:#211b45;font-size:.75rem;text-align:center}header .social{flex:none}@media(max-width:370px){.brand strong{font-size:1.2rem}.social{width:38px;height:38px}}
+.tabs button{line-height:1.1;text-align:center}

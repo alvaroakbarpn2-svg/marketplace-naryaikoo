@@ -2,6 +2,10 @@ import { fs, userId, missing, xendit } from '@/lib/server';
 const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
+  try { return await checkout(req); }
+  catch (e) { console.error(e); return fail('Server belum siap. Admin: cek FIREBASE_SERVICE_ACCOUNT di Vercel dan lihat Logs.', 500); }
+}
+async function checkout(req: Request) {
   if (missing().length) return fail('Pembayaran belum dikonfigurasi. Admin perlu mengisi: ' + missing().join(', '), 503);
   const b = await req.json().catch(() => null);
   const name = String(b?.name || '').trim().slice(0, 80), wa = String(b?.wa || '').replace(/\D/g, ''), note = String(b?.note || '').slice(0, 300);
@@ -17,11 +21,11 @@ export async function POST(req: Request) {
   let total = items.reduce((t, i) => t + i.price * i.qty, 0);
   const promo = String(b?.promo || '').trim().toUpperCase();
   if (promo) {
-    const percent = Math.floor(Number(process.env.PROMO_PERCENT || 0));
-    const januari = new Date(Date.now() + 7 * 3600_000).getUTCMonth() === 0; // waktu WIB
-    if (promo !== '1JANUARI' || !januari || !(percent > 0 && percent <= 90)) return fail('Kode promo tidak berlaku saat ini.');
-    const off = Math.floor(total * percent / 100);
-    items.push({ name: `Potongan promo Rp${off.toLocaleString('id-ID')}`, price: -off, qty: 1 });
+    const d = /^[A-Z0-9]{3,20}$/.test(promo) ? (await s.collection('promos').doc(promo).get()).data() : null;
+    const today = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10); // tanggal WIB
+    if (!d || d.expires < today) return fail('Kode promo tidak berlaku.');
+    const off = Math.min(total - 1, d.type === 'persen' ? Math.floor(total * Math.min(d.value, 90) / 100) : Math.floor(d.value));
+    items.push({ name: `Potongan promo ${promo}`, price: -off, qty: 1 });
     total -= off;
   }
   if (total > 10_000_000) return fail('Maksimal QRIS Rp10.000.000 per pesanan.');

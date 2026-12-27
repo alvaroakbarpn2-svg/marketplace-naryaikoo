@@ -54,5 +54,5 @@ Gagal? Lihat **Netlify > Logs > Functions**.
 - QRIS berlaku 30 menit. Refund dilakukan manual.
 - Belum ada pembatas spam checkout dan fitur lupa kata sandi.
 
-## Promo 1JANUARI
-Di Netlify tambahkan variabel `PROMO_PERCENT` (mis. `10` = 10%), lalu Redeploy. Berlaku hanya bulan Januari (WIB). Ganti banner: timpa `public/banner1.jpg` atau `banner2.jpg`.
+## Promo dan banner
+Atur di `/admin` > Banner & Promo.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { createUserWithEmailAndPassword, EmailAuthProvider, onAuthStateChanged, reauthenticateWithCredential, signInWithEmailAndPassword, signOut, updatePassword, updateProfile, User, verifyBeforeUpdateEmail } from 'firebase/auth';
 import { deleteField, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { auth, db, rp } from '@/lib/db';
+import { getCart } from '@/lib/cart';
 import Icon from './Icon';
 
 const Title = ({ n, t }: { n: string; t: string }) => <h3 className="row-i"><Icon n={n} />{t}</h3>;
@@ -11,7 +12,7 @@ export default function Profile() {
   const [user, setUser] = useState<User | null>(null), [data, setData] = useState<any>({}), [msg, setMsg] = useState(''), [daftar, setDaftar] = useState(false), [count, setCount] = useState(0);
   useEffect(() => auth ? onAuthStateChanged(auth, setUser) : undefined, []);
   useEffect(() => user && db ? onSnapshot(doc(db, 'users', user.uid), s => setData(s.data() || {}), () => setMsg('Data akun gagal dimuat. Cek Firestore Rules.')) : undefined, [user]);
-  useEffect(() => { try { setCount(Object.values<number>(JSON.parse(sessionStorage.getItem('cart') || '{}')).reduce((a, b) => a + b, 0)); } catch {} }, []);
+  useEffect(() => { try { setCount(Object.values<number>(getCart()).reduce((a, b) => a + b, 0)); } catch {} }, []);
 
   const form = (fn: (v: (k: string) => string) => Promise<string>) => async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const el = e.currentTarget, f = new FormData(el);
@@ -42,7 +43,7 @@ export default function Profile() {
       <details><summary className="row-i"><Icon n="pin" />{data.pinHash ? 'Ganti PIN' : 'Tambahkan PIN'}</summary><form onSubmit={form(async v => { await verify(v('old')); await save({ pinHash: await hash(v('pin')) }); return 'PIN disimpan.'; })}>{pin}{old}<button className="btn">Simpan PIN</button></form></details>
       {data.pinHash && <details><summary className="row-i"><Icon n="pin" />Hapus PIN</summary><form onSubmit={form(async v => { await verify(v('old')); await save({ pinHash: deleteField() }); return 'PIN dihapus.'; })}>{old}<button className="btn alt">Hapus PIN</button></form></details>}
     </div>
-    <div className="card"><Title n="bag" t={`Keranjang (${count})`} /><a className="btn" href={count ? '/#keranjang' : '/#produk'}>{count ? 'Buka keranjang' : 'Mulai belanja'}</a></div>
+    <div className="card"><Title n="bag" t={`Keranjang (${count})`} /><a className="btn" href={count ? '/keranjang' : '/#produk'}>{count ? 'Buka keranjang' : 'Mulai belanja'}</a></div>
     <button className="btn alt" onClick={() => signOut(auth!)}>Keluar</button>
   </>;
 }

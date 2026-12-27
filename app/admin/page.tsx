@@ -5,17 +5,11 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, updateDoc } from '
 import { auth, db, rp, CATS } from '@/lib/db';
 import Icon from '@/components/Icon';
 import Profile from '@/components/Profile';
+import TokoAdmin from '@/components/TokoAdmin';
+import { shrink } from '@/lib/cart';
 
 const STATUS = ['Tersedia', 'Terjual', 'Belum Tersedia Lagi'];
 const blank = { id: '', name: '', description: '', category: 'Hosting', price: '', status: 'Tersedia', photo: '' };
-// Foto dikecilkan lalu disimpan di Firestore, jadi tidak perlu Firebase Storage.
-async function shrink(file: File) {
-  const img = await createImageBitmap(file), k = Math.min(1, 700 / Math.max(img.width, img.height));
-  const c = Object.assign(document.createElement('canvas'), { width: img.width * k, height: img.height * k });
-  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.75);
-}
-
 export default function Admin() {
   const [ok, setOk] = useState(false), [msg, setMsg] = useState('Memeriksa...'), [tab, setTab] = useState('dash'), [f, setF] = useState<any>(blank);
   const [products, setP] = useState<any[]>([]), [orders, setO] = useState<any[]>([]), [users, setU] = useState<any[]>([]);
@@ -62,7 +56,8 @@ export default function Admin() {
       {products.map(p => <div className="card" key={p.id}>{p.photo && <img className="photo" src={p.photo} alt={p.name} />}<b>{p.name}</b> · {rp(p.price)}
         <select aria-label="Status produk" value={p.status || (p.available ? 'Tersedia' : 'Belum Tersedia Lagi')} onChange={e => done(updateDoc(doc(db!, 'products', p.id), { status: e.target.value, available: e.target.value === 'Tersedia' }))}>{STATUS.map(s => <option key={s}>{s}</option>)}</select>
         <div className="row"><button className="btn alt" onClick={() => { setF({ ...blank, ...p }); scrollTo(0, 0); }}>Edit</button><button className="btn alt" onClick={() => { if (confirm('Hapus produk ini?')) done(deleteDoc(doc(db!, 'products', p.id))); }}>Hapus</button></div></div>)}</>}
+    {tab === 'toko' && <TokoAdmin />}
     {tab === 'akun' && <Profile />}
-    <nav className="tabs">{[['dash', 'chart', 'Dashboard'], ['produk', 'bag', 'Kelola Produk'], ['akun', 'user', 'Akun']].map(([k, i, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); load(); scrollTo(0, 0); }}><Icon n={i} />{t}</button>)}</nav>
+    <nav className="tabs">{[['dash', 'chart', 'Dashboard'], ['produk', 'bag', 'Kelola Produk'], ['toko', 'edit', 'Banner & Promo'], ['akun', 'user', 'Akun']].map(([k, i, t]) => <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); load(); scrollTo(0, 0); }}><Icon n={i} />{t}</button>)}</nav>
   </>;
 }
